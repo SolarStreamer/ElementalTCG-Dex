@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>E-Dex</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f1220; color:#e6e8f0; margin:0; }
+    header { padding:20px; background:#171a2a; border-bottom:1px solid #2a3047; position:sticky; top:0; }
+    h1 { margin:0; font-size:24px; }
+    .controls { display:flex; gap:10px; padding:10px; background:#171a2a; }
+    .controls input, .controls select { padding:8px; border-radius:6px; border:1px solid #2a3047; background:#0f1220; color:#e6e8f0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; padding:20px; }
+    .card { background:#171a2a; border:1px solid #2a3047; border-radius:10px; padding:12px; }
+    .title { display:flex; justify-content:space-between; align-items:center; }
+    .name { font-weight:bold; }
+    .typing { font-size:12px; color:#98a0b3; }
+    .badge { font-size:11px; padding:2px 6px; border-radius:999px; border:1px solid #2a3047; }
+    .owned { margin-top:6px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <header><h1>E-Dex</h1></header>
+  <section class="controls">
+    <input id="search" type="text" placeholder="Search by name...">
+    <select id="filterStage">
+      <option value="">All stages</option>
+      <option>Starter</option><option>basic</option><option>1st stage</option><option>2nd stage</option>
+      <option>split 1</option><option>split 2</option><option>split 3</option>
+      <option>God of water</option><option>ending combo split</option>
+    </select>
+    <select id="filterOwned">
+      <option value="">Owned + Not Owned</option>
+      <option value="true">Owned only</option>
+      <option value="false">Not owned only</option>
+    </select>
+  </section>
+  <main class="grid" id="dexGrid"></main>
+
+  <script>
+    const elementals = [
+      {id:1,name:"Glacrine",typing:"Water/Ice/Ground",stage:"Starter",owned:false},
+      {id:2,name:"Cryovault",typing:"Water/Ice/Ground",stage:"1st stage",owned:false},
+      {id:3,name:"Glacernox",typing:"Water/Ice/Ground",stage:"2nd stage",owned:false},
+      {id:4,name:"Pyroling",typing:"Fire/Shadowflame/Spirit",stage:"Starter",owned:false},
+      {id:5,name:"Umbreferno",typing:"Fire/Shadowflame/Spirit",stage:"1st stage",owned:false},
+      {id:6,name:"Obliviscorch",typing:"Fire/Shadowflame/Spirit",stage:"2nd stage",owned:false},
+      {id:7,name:"Terravine",typing:"Earth/Purity/Flying",stage:"Starter",owned:false},
+      {id:8,name:"Floravous",typing:"Earth/Purity/Flying",stage:"1st stage",owned:false},
+      {id:9,name:"Verdelora",typing:"Earth/Purity/Flying",stage:"2nd stage",owned:false},
+      {id:10,name:"Munchzone",typing:"Electric/Magma/Ground",stage:"basic",owned:false},
+      {id:11,name:"Snorezone",typing:"Electric/Magma/Ground",stage:"1st stage",owned:false},
+      {id:12,name:"Mishyu",typing:"Spirit/Purity/Spirit",stage:"basic",owned:false},
+      {id:13,name:"Cryshyu",typing:"Spirit/Crystal/Spirit",stage:"1st stage",owned:false},
+      {id:14,name:"Ravenstorm",typing:"Dark/Lightning/Flying",stage:"basic",owned:false},
+      {id:15,name:"Shackle",typing:"Shadowflame/Ground",stage:"basic",owned:false},
+      {id:16,name:"Freflame",typing:"Shadowflame/Ground",stage:"1st stage",owned:false},
+      {id:17,name:"Lumora",typing:"Radiance/Spirit",stage:"basic",owned:false},
+      {id:18,name:"Seraphine",typing:"Radiance/Spirit",stage:"1st stage",owned:false},
+      {id:19,name:"Lumivane",typing:"Light/Crystal/Flying",stage:"basic",owned:false},
+      {id:20,name:"Terraclyst",typing:"Earth/Crystal/Ground",stage:"split 1",owned:false},
+      {id:21,name:"Seraclyst",typing:"Light/Crystal/Spirit",stage:"split 2",owned:false},
+      {id:22,name:"Stormclyst",typing:"Electric/Crystal/Flying",stage:"split 3",owned:false},
+      {id:23,name:"Hydrion",typing:"Water/Halo/Flying",stage:"God of water",owned:false},
+      // … continue adding all entries from your list …
+      {id:999,name:"Harmonia",typing:"Normal/Halo/Ground",stage:"ending combo split",owned:false}
+    ];
+
+    const grid = document.getElementById('dexGrid');
+    const search = document.getElementById('search');
+    const filterStage = document.getElementById('filterStage');
+    const filterOwned = document.getElementById('filterOwned');
+
+    function render(list) {
+      grid.innerHTML = list.map(e => `
+        <div class="card">
+          <div class="title">
+            <div>
+              <div class="name">${e.name}</div>
+              <div class="typing">${e.typing}</div>
+            </div>
+            <span class="badge">${e.stage}</span>
+          </div>
+          <div class="owned">
+            <label>
+              <input type="checkbox" ${e.owned ? 'checked' : ''} onchange="toggleOwned(${e.id})">
+              ${e.owned ? 'Owned' : 'Not owned'}
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applyFilters() {
+      const q = search.value.toLowerCase();
+      const s = filterStage.value;
+      const o = filterOwned.value;
+      const filtered = elementals.filter(e =>
+        (!q || e.name.toLowerCase().includes(q)) &&
+        (!s || e.stage === s) &&
+        (!o || String(e.owned) === o)
+      );
+      render(filtered);
+    }
+
+    function toggleOwned(id) {
+      const idx = elementals.findIndex(e => e.id === id);
+      if (idx !== -1) {
+        elementals[idx].owned = !elementals[idx].owned;
+        applyFilters();
+      }
+    }
+
+    [search, filterStage, filterOwned].forEach(el => el.addEventListener('input', applyFilters));
+    render(elementals);
+  </script>
+</body>
+</html>
